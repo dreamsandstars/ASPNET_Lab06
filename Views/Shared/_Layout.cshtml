@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Secure Bookstore</title>
+    
+    <!-- Fonts: Cormorant Garamond (Display) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@@phosphor-icons/web"></script>
+</head>
+<body>
+    <!-- Premium Top Navigation Pinned Bar -->
+    <header class="top-nav">
+        <div class="container" style="display: flex; align-items: center; justify-content: space-between; height: 100%;">
+            <!-- Left Side Logo -->
+            <a asp-controller="Home" asp-action="Index" class="brand-logo" style="text-decoration: none; display: flex; align-items: center; gap: 0.5rem;">
+                <span class="brand-spike">✦</span> SECURE BOOKSTORE
+            </a>
+
+            <!-- Center Menu Links -->
+            <nav class="nav-links">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">Dashboard</a>
+                    <a asp-controller="Books" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Books" && ViewContext.RouteData.Values["action"]?.ToString() != "Trash" ? "active" : "")">Books</a>
+                    
+                    @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                    {
+                        <a asp-controller="Orders" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Orders" ? "active" : "")">Orders</a>
+                    }
+                    
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Books" asp-action="Trash" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Books" && ViewContext.RouteData.Values["action"]?.ToString() == "Trash" ? "active" : "")">Trash</a>
+                        <a asp-controller="AuditLogs" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AuditLogs" ? "active" : "")">Audit Logs</a>
+                        <a asp-controller="Home" asp-action="SystemHealth" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "SystemHealth" ? "active" : "")" style="display: flex; align-items: center; gap: 6px;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background-color: #2e7d32; border-radius: 50%;"></span>
+                            System Health
+                        </a>
+                    }
+                }
+            </nav>
+
+            <!-- Right Actions (User Profile, Logout) -->
+            <div class="nav-actions">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div style="display: flex; align-items: center; gap: var(--spacing-sm);">
+                        <span style="font-size: 13px; color: var(--color-muted); font-weight: 500; display: flex; align-items: center; gap: 6px;">
+                            @User.Identity.Name
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <span class="badge-pill badge-teal badge-status">Admin</span>
+                            }
+                            else if (User.IsInRole("Staff"))
+                            {
+                                <span class="badge-pill badge-amber badge-status">Staff</span>
+                            }
+                            else
+                            {
+                                <span class="badge-pill badge-default badge-status" style="background-color: var(--color-surface-cream-strong);">User</span>
+                            }
+                        </span>
+                        
+                        <!-- Secure POST Logout -->
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0; display: inline;">
+                            <button type="submit" class="btn btn-secondary" style="height: 32px; padding: 0 12px; font-size: 13px;">
+                                Logout
+                            </button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Account" && 
+                         ViewContext.RouteData.Values["action"]?.ToString() == "Login")
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-secondary" style="height: 32px; line-height: 30px; padding: 0 16px; font-size: 13px; text-decoration: none; text-align: center; display: inline-block;">
+                            Register
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary" style="height: 32px; line-height: 32px; padding: 0 16px; font-size: 13px; text-decoration: none; text-align: center; display: inline-block;">
+                            Sign In
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Page Footer -->
+    <footer class="footer">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; height: 100%;">
+            <span>&copy; 2026 - Secure Bookstore Portal. All rights reserved.</span>
+            <span style="color: var(--color-muted);">Secure Identity & Security Shield Enabled</span>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

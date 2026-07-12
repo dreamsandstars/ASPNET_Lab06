@@ -1,0 +1,133 @@
+@model IEnumerable<SecureBookstore.Mvc.ViewModels.BookListItemViewModel>
+@{
+    ViewData["Title"] = "Books Catalog";
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var currentCategory = ViewData["CurrentCategory"] as int?;
+}
+
+<div class="section-spacer" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <div>
+        <span class="eyebrow">Inventory</span>
+        <h1 style="font-size: 2.25rem; margin-bottom: 0; line-height: 1.1;">Books Catalog</h1>
+    </div>
+    
+    @if (User.IsInRole("Admin"))
+    {
+        <div style="display: flex; gap: var(--spacing-sm);">
+            <a asp-action="Trash" class="btn btn-secondary" style="height: 36px; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="ph ph-trash"></i> View Trash
+            </a>
+            <a asp-action="Create" class="btn btn-primary" style="height: 36px; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="ph ph-plus"></i> Add Book
+            </a>
+        </div>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div style="background-color: var(--color-accent-teal-soft); color: var(--color-accent-teal); border: 1px solid var(--color-accent-teal); padding: 12px; border-radius: var(--rounded-md); margin-bottom: 16px; font-size: 14px; font-weight: 500;">
+        <i class="ph ph-check-circle" style="vertical-align: middle; margin-right: 4px;"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+<!-- Search and Filter Form -->
+<div class="bordered-card section-spacer" style="padding: 12px var(--spacing-md); margin-bottom: 16px;">
+    <form asp-action="Index" method="get" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+        <div style="display: flex; gap: 12px; flex: 1; min-width: 280px;">
+            <input type="text" name="searchString" value="@currentFilter" class="form-control" placeholder="Search by title or author..." style="height: 36px;" />
+            <select name="categoryId" asp-items="ViewBag.Categories" class="form-control" style="height: 36px; width: 180px;">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: var(--spacing-sm);">
+            <button type="submit" class="btn btn-secondary" style="height: 36px;">
+                <i class="ph ph-magnifying-glass" style="margin-right: 4px;"></i> Search
+            </button>
+            @if (!string.IsNullOrEmpty(currentFilter) || currentCategory.HasValue)
+            {
+                <a asp-action="Index" class="btn btn-secondary" style="height: 36px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center;">
+                    Clear
+                </a>
+            }
+        </div>
+    </form>
+</div>
+
+<!-- Book List Table -->
+<div class="table-wrapper">
+    <table class="table-editorial">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Cover</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Category</th>
+                <th style="text-align: right;">Price</th>
+                <th style="text-align: right; width: 100px;">Stock</th>
+                <th style="text-align: right; width: 220px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--color-muted); padding: 3rem 0;">
+                        No books found in the catalog.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@item.ImageUrl" alt="@item.Title" style="width: 50px; height: 70px; object-fit: cover; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);" />
+                        </td>
+                        <td style="font-weight: 600; color: var(--color-ink);">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td style="font-size: 13px; font-family: monospace;">@item.ISBN</td>
+                        <td>
+                            <span class="badge-pill badge-default">@item.CategoryName</span>
+                        </td>
+                        <td style="text-align: right; font-weight: 500; font-family: var(--font-body); font-variant-numeric: tabular-nums;">
+                            $@item.Price.ToString("F2")
+                        </td>
+                        <td style="text-align: right; font-weight: 600; font-family: var(--font-body); font-variant-numeric: tabular-nums; color: @(item.StockQuantity == 0 ? "var(--color-primary)" : "var(--color-ink)")">
+                            @item.StockQuantity
+                        </td>
+                        <td style="text-align: right;">
+                            <div style="display: inline-flex; gap: 6px;">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-secondary" style="height: 30px; padding: 0 10px; font-size: 12px;">
+                                    View
+                                </a>
+
+                                @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                                {
+                                    <a asp-action="AdjustStock" asp-route-id="@item.Id" class="btn btn-secondary" style="height: 30px; padding: 0 10px; font-size: 12px; background-color: var(--color-accent-amber-soft); color: var(--color-accent-amber); border-color: transparent;">
+                                        Stock
+                                    </a>
+                                }
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-secondary" style="height: 30px; padding: 0 10px; font-size: 12px;">
+                                        Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="margin: 0;" onsubmit="return confirm('Are you sure you want to soft delete this book?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-danger" style="height: 30px; padding: 0 10px; font-size: 12px;">
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

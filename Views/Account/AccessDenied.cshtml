@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="auth-wrapper">
+    <div class="auth-card" style="text-align: center; border-color: var(--color-primary);">
+        <i class="ph ph-shield-warning" style="font-size: 4rem; color: var(--color-primary); margin-bottom: 1rem; display: inline-block;"></i>
+        <span class="eyebrow" style="color: var(--color-primary);">Access Restriction</span>
+        <h2 style="font-size: 2rem; margin-bottom: 1rem; line-height: 1.1;">Permission Denied</h2>
+        <p style="color: var(--color-muted); font-size: 14px; margin-bottom: 2rem;">
+            You do not have the credentials required to access this resource. This attempt has been logged for security audits.
+        </p>
+        
+        <div style="display: flex; gap: var(--spacing-sm); justify-content: center;">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                Go to Dashboard
+            </a>
+            <form asp-controller="Account" asp-action="Logout" method="post" style="margin: 0;">
+                <button type="submit" class="btn btn-primary">
+                    Switch Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

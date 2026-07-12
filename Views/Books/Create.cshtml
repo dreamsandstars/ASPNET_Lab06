@@ -1,0 +1,74 @@
+@model SecureBookstore.Mvc.ViewModels.BookCreateViewModel
+@{
+    ViewData["Title"] = "Add Book";
+}
+
+<div class="section-spacer" style="margin-bottom: 24px;">
+    <a asp-action="Index" style="text-decoration: none; color: var(--color-primary); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+        <i class="ph ph-arrow-left"></i> Back to Catalog
+    </a>
+</div>
+
+<div class="auth-wrapper" style="min-height: auto; align-items: flex-start; padding-top: 1rem;">
+    <div class="auth-card" style="max-width: 600px;">
+        <span class="eyebrow">Catalog Addition</span>
+        <h2 style="font-size: 2.25rem; margin-bottom: 1.5rem; line-height: 1.1;">Add Book</h2>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" style="color: var(--color-primary); font-size: 13px; margin-bottom: 1rem;"></div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label">Book Title</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Clean Architecture" required />
+                <span asp-validation-for="Title" style="color: var(--color-primary); font-size: 12px;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Author" class="form-label">Author Name</label>
+                <input asp-for="Author" class="form-control" placeholder="e.g. Robert C. Martin" required />
+                <span asp-validation-for="Author" style="color: var(--color-primary); font-size: 12px;"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ISBN" class="form-label">ISBN</label>
+                <input asp-for="ISBN" class="form-control" placeholder="e.g. 978-0135957059" required />
+                <span asp-validation-for="ISBN" style="color: var(--color-primary); font-size: 12px;"></span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+                <div class="form-group">
+                    <label asp-for="Price" class="form-label">Price ($)</label>
+                    <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" max="10000.00" placeholder="29.99" required />
+                    <span asp-validation-for="Price" style="color: var(--color-primary); font-size: 12px;"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
+                    <input asp-for="StockQuantity" class="form-control" type="number" min="0" max="100000" placeholder="10" required />
+                    <span asp-validation-for="StockQuantity" style="color: var(--color-primary); font-size: 12px;"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CategoryId" class="form-label">Category</label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control" required>
+                    <option value="">Select a Category</option>
+                </select>
+                <span asp-validation-for="CategoryId" style="color: var(--color-primary); font-size: 12px;"></span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label asp-for="ImageFile" class="form-label">Book Cover File (Extensions: .jpg, .jpeg, .png, .webp | Limit: 2MB)</label>
+                <input asp-for="ImageFile" type="file" class="form-control" style="padding: 6px 12px;" />
+                <span asp-validation-for="ImageFile" style="color: var(--color-primary); font-size: 12px;"></span>
+            </div>
+
+            <div style="display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="height: 40px; font-weight: 600;">
+                    Add to Catalog
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

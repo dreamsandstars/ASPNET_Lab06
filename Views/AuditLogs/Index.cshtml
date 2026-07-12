@@ -1,0 +1,139 @@
+@model IEnumerable<SecureBookstore.Mvc.Models.AuditLog>
+@{
+    ViewData["Title"] = "Security Audit Trails";
+    var filterUser = ViewData["FilterUser"] as string;
+    var filterAction = ViewData["FilterAction"] as string;
+    var filterResult = ViewData["FilterResult"] as string;
+    var filterStart = ViewData["FilterStart"] as string;
+    var filterEnd = ViewData["FilterEnd"] as string;
+}
+
+<div class="section-spacer" style="margin-bottom: 24px;">
+    <span class="eyebrow">Security & Shield</span>
+    <h1 style="font-size: 2.25rem; margin-bottom: 0; line-height: 1.1;">Audit Trails</h1>
+</div>
+
+<!-- Advanced Search Filters Card (Feature 3) -->
+<div class="bordered-card section-spacer" style="padding: var(--spacing-md); margin-bottom: 16px; background-color: var(--color-surface-card);">
+    <form asp-action="Index" method="get" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <div>
+                <label class="form-label" style="font-size: 11px;">User Email</label>
+                <input type="text" name="userName" value="@filterUser" class="form-control" placeholder="Search user..." style="height: 32px; font-size: 12px;" />
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 11px;">Action</label>
+                <input type="text" name="actionName" value="@filterAction" class="form-control" placeholder="Search action..." style="height: 32px; font-size: 12px;" />
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 11px;">Result</label>
+                <select name="resultName" class="form-control" style="height: 32px; font-size: 12px; padding: 4px 8px;">
+                    <option value="">All Results</option>
+                    @if (filterResult == "Success")
+                    {
+                        <option value="Success" selected>Success</option>
+                        <option value="Failure">Failure</option>
+                        <option value="Warning">Warning</option>
+                    }
+                    else if (filterResult == "Failure")
+                    {
+                        <option value="Success">Success</option>
+                        <option value="Failure" selected>Failure</option>
+                        <option value="Warning">Warning</option>
+                    }
+                    else if (filterResult == "Warning")
+                    {
+                        <option value="Success">Success</option>
+                        <option value="Failure">Failure</option>
+                        <option value="Warning" selected>Warning</option>
+                    }
+                    else
+                    {
+                        <option value="Success">Success</option>
+                        <option value="Failure">Failure</option>
+                        <option value="Warning">Warning</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 11px;">Start Date</label>
+                <input type="date" name="startDate" value="@filterStart" class="form-control" style="height: 32px; font-size: 12px; padding: 4px 8px;" />
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 11px;">End Date</label>
+                <input type="date" name="endDate" value="@filterEnd" class="form-control" style="height: 32px; font-size: 12px; padding: 4px 8px;" />
+            </div>
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; gap: var(--spacing-sm); margin-top: 8px;">
+            <a asp-action="Index" class="btn btn-secondary" style="height: 32px; font-size: 12px;">
+                Reset Filters
+            </a>
+            <button type="submit" asp-action="ExportToCsv" class="btn btn-secondary" style="height: 32px; font-size: 12px; background-color: var(--color-accent-teal-soft); color: var(--color-accent-teal); border-color: transparent; font-weight: 600;">
+                <i class="ph ph-file-csv" style="margin-right: 4px;"></i> Export CSV
+            </button>
+            <button type="submit" class="btn btn-primary" style="height: 32px; font-size: 12px; font-weight: 600;">
+                <i class="ph ph-funnel" style="margin-right: 4px;"></i> Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Logs List Table -->
+<div class="table-wrapper">
+    <table class="table-editorial" style="font-size: 13px;">
+        <thead>
+            <tr>
+                <th style="width: 140px;">Timestamp</th>
+                <th style="width: 120px;">User</th>
+                <th style="width: 150px;">Action</th>
+                <th style="width: 100px;">Target Entity</th>
+                <th style="width: 80px;">Entity ID</th>
+                <th style="width: 90px;">Result</th>
+                <th>Ip Address</th>
+                <th>Note</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--color-muted); padding: 3rem 0;">
+                        No audit logs matched the specified filters.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td style="color: var(--color-muted);">@log.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td style="font-weight: 500;">@log.UserName</td>
+                        <td style="font-weight: 600; color: var(--color-ink);">@log.Action</td>
+                        <td><span class="badge-pill badge-default">@log.EntityName</span></td>
+                        <td style="font-family: monospace;">@log.EntityId</td>
+                        <td>
+                            @if (log.Result == "Success")
+                            {
+                                <span class="badge-pill badge-status" style="background-color: rgba(93, 184, 166, 0.12); color: var(--color-accent-teal);">@log.Result</span>
+                            }
+                            else if (log.Result == "Warning")
+                            {
+                                <span class="badge-pill badge-status badge-amber">@log.Result</span>
+                            }
+                            else
+                            {
+                                <span class="badge-pill badge-status badge-coral">@log.Result</span>
+                            }
+                        </td>
+                        <td style="font-size: 12px; color: var(--color-muted); font-family: monospace;">@log.IpAddress</td>
+                        <td style="font-size: 12px; color: var(--color-muted); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="@log.Note">
+                            @log.Note
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

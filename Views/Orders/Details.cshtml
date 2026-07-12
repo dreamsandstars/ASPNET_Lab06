@@ -1,0 +1,77 @@
+@model SecureBookstore.Mvc.Models.Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id:D5}";
+}
+
+<div class="section-spacer" style="margin-bottom: 24px;">
+    <a asp-action="Index" style="text-decoration: none; color: var(--color-primary); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+        <i class="ph ph-arrow-left"></i> Back to Orders
+    </a>
+</div>
+
+<div class="grid-editorial">
+    <!-- Left Column: Items List -->
+    <div class="col-8">
+        <div class="bordered-card" style="padding: var(--spacing-lg);">
+            <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Purchased Items</h3>
+            
+            <div class="table-wrapper">
+                <table class="table-editorial">
+                    <thead>
+                        <tr>
+                            <th>Book Cover</th>
+                            <th>Book Title</th>
+                            <th style="text-align: right; width: 100px;">Price</th>
+                            <th style="text-align: right; width: 80px;">Qty</th>
+                            <th style="text-align: right; width: 120px;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            var subtotal = item.Price * item.Quantity;
+                            <tr>
+                                <td>
+                                    <img src="@item.Book?.ImageUrl" alt="@item.Book?.Title" style="width: 40px; height: 55px; object-fit: cover; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);" />
+                                </td>
+                                <td style="font-weight: 500; color: var(--color-ink);">@item.Book?.Title</td>
+                                <td style="text-align: right; font-variant-numeric: tabular-nums;">$@item.Price.ToString("F2")</td>
+                                <td style="text-align: right; font-variant-numeric: tabular-nums;">@item.Quantity</td>
+                                <td style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums;">$@subtotal.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Order Summary Info -->
+    <div class="col-4">
+        <div class="product-card-dark" style="padding: var(--spacing-lg); height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <span class="badge-pill badge-teal" style="margin-bottom: 12px;">Completed</span>
+                <h3 style="font-size: 1.5rem; margin-bottom: 8px; color: var(--color-on-dark);">Order #@Model.Id.ToString("D5")</h3>
+                <p style="font-size: 13px; color: var(--color-on-dark-soft); margin-bottom: 24px;">
+                    Recorded on @Model.OrderDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--color-surface-dark-elevated); padding-top: 16px;">
+                    <div>
+                        <div style="font-size: 11px; color: var(--color-on-dark-soft); text-transform: uppercase;">Customer</div>
+                        <div style="font-size: 15px; font-weight: 600; color: var(--color-on-dark);">@Model.CustomerName</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; color: var(--color-on-dark-soft); text-transform: uppercase;">Payment Status</div>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--color-accent-teal);">Paid (Cashless Gateway)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--color-surface-dark-elevated); padding-top: 16px; display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-size: 13px; color: var(--color-on-dark-soft);">Total Amount:</span>
+                <span style="font-size: 1.85rem; font-weight: 700; color: var(--color-on-dark); font-variant-numeric: tabular-nums;">$@Model.TotalAmount.ToString("F2")</span>
+            </div>
+        </div>
+    </div>
+</div>

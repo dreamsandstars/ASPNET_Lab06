@@ -1,0 +1,71 @@
+@model IEnumerable<SecureBookstore.Mvc.Models.Book>
+@{
+    ViewData["Title"] = "Trash Bin";
+}
+
+<div class="section-spacer" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <a asp-action="Index" style="text-decoration: none; color: var(--color-primary); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px;">
+            <i class="ph ph-arrow-left"></i> Back to Catalog
+        </a>
+        <h1 style="font-size: 2.25rem; margin-bottom: 0; line-height: 1.1;">Trash Bin</h1>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table class="table-editorial">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Cover</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Category</th>
+                <th style="text-align: right;">Price</th>
+                <th style="text-align: right; width: 100px;">Stock</th>
+                <th style="text-align: right; width: 140px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--color-muted); padding: 3rem 0;">
+                        Trash bin is empty.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@item.ImageUrl" alt="@item.Title" style="width: 50px; height: 70px; object-fit: cover; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline);" />
+                        </td>
+                        <td style="font-weight: 600; color: var(--color-ink);">@item.Title</td>
+                        <td>@item.Author</td>
+                        <td style="font-size: 13px; font-family: monospace;">@item.ISBN</td>
+                        <td>
+                            <span class="badge-pill badge-default">@item.Category?.Name</span>
+                        </td>
+                        <td style="text-align: right; font-weight: 500;">
+                            $@item.Price.ToString("F2")
+                        </td>
+                        <td style="text-align: right;">
+                            @item.StockQuantity
+                        </td>
+                        <td style="text-align: right;">
+                            <form asp-action="Restore" asp-route-id="@item.Id" method="post" style="margin: 0;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-secondary" style="height: 30px; padding: 0 12px; font-size: 12px; background-color: var(--color-accent-teal-soft); color: var(--color-accent-teal); border-color: transparent;">
+                                    Restore
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

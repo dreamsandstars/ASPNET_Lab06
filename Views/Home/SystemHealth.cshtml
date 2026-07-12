@@ -1,0 +1,113 @@
+@{
+    var dbHealthy = ViewData["DbHealthy"] as bool? ?? false;
+}
+
+<div style="max-width: 900px; margin: 0 auto; padding-top: var(--spacing-md);">
+    <!-- Breadcrumbs / Section Header -->
+    <div style="margin-bottom: var(--spacing-md); display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <span style="font-family: var(--font-sans); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-primary); font-weight: 600;">System Status</span>
+            <h1 style="font-family: var(--font-serif); font-size: 32px; font-weight: 400; color: var(--color-ink); margin-top: 4px;">System Health Monitor</h1>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary" style="height: 36px; line-height: 34px; padding: 0 16px; font-size: 13px; text-decoration: none; display: inline-block;">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Overall status banner -->
+    <div class="card" style="margin-bottom: var(--spacing-md); background: @(dbHealthy ? "#f4fcf6" : "#fdf3f2"); border: 1px solid @(dbHealthy ? "#c8ebd1" : "#f5c6cb"); padding: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-md);">
+        <div style="position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: @(dbHealthy ? "#e2f7e7" : "#fae6e6");">
+            <span style="display: inline-block; width: 12px; height: 12px; background-color: @(dbHealthy ? "#2e7d32" : "#c62828"); border-radius: 50%;"></span>
+            @if (dbHealthy)
+            {
+                <span class="pulse-dot" style="position: absolute; width: 20px; height: 20px; border: 2px solid #2e7d32; border-radius: 50%; opacity: 0.8; animation: pulse 2s infinite;"></span>
+            }
+        </div>
+        <div>
+            <h3 style="font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: @(dbHealthy ? "#1b5e20" : "#b71c1c"); margin: 0;">
+                @(dbHealthy ? "All Systems Operational" : "Degraded Performance / Outage Detected")
+            </h3>
+            <p style="font-size: 13px; color: var(--color-muted); margin: 4px 0 0 0;">
+                Checked on @DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") (Local Time)
+            </p>
+        </div>
+    </div>
+
+    <!-- Health checks bento cards -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-bottom: var(--spacing-md);">
+        <!-- Card 1: Web App Engine -->
+        <div class="card" style="padding: var(--spacing-md); display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h4 style="font-size: 14px; font-weight: 600; color: var(--color-ink); margin: 0;">Web App Instance</h4>
+                    <span style="font-size: 12px; color: var(--color-muted);">Kestrel Server Host</span>
+                </div>
+                <span class="badge" style="background-color: #e2f7e7; color: #1b5e20;">Healthy</span>
+            </div>
+            <div style="border-top: 1px solid var(--border-color); padding-top: var(--spacing-sm); display: flex; justify-content: space-between; font-size: 12px; color: var(--color-muted);">
+                <span>Liveness Probe:</span>
+                <span style="font-family: monospace; font-weight: 600;">/health/live (200 OK)</span>
+            </div>
+        </div>
+
+        <!-- Card 2: SQLite Database Service -->
+        <div class="card" style="padding: var(--spacing-md); display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h4 style="font-size: 14px; font-weight: 600; color: var(--color-ink); margin: 0;">Database Connection</h4>
+                    <span style="font-size: 12px; color: var(--color-muted);">SQLite Storage Engine</span>
+                </div>
+                @if (dbHealthy)
+                {
+                    <span class="badge" style="background-color: #e2f7e7; color: #1b5e20;">Healthy</span>
+                }
+                else
+                {
+                    <span class="badge" style="background-color: #fae6e6; color: #b71c1c;">Unhealthy</span>
+                }
+            </div>
+            <div style="border-top: 1px solid var(--border-color); padding-top: var(--spacing-sm); display: flex; justify-content: space-between; font-size: 12px; color: var(--color-muted);">
+                <span>Readiness Check:</span>
+                <span style="font-family: monospace; font-weight: 600;">/health/ready @(dbHealthy ? "(200 OK)" : "(503 Fail)")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Systems Data -->
+    <div class="card" style="padding: var(--spacing-md);">
+        <h4 style="font-size: 15px; font-weight: 600; color: var(--color-ink); margin: 0 0 var(--spacing-sm) 0; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+            Environment Details
+        </h4>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--color-muted);">Operating System</span>
+                <span style="font-weight: 500; color: var(--color-ink);">@System.Runtime.InteropServices.RuntimeInformation.OSDescription</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--color-muted);">Runtime Framework</span>
+                <span style="font-weight: 500; color: var(--color-ink);">@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--color-muted);">System Architecture</span>
+                <span style="font-weight: 500; color: var(--color-ink);">@System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7);
+    }
+    70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 8px rgba(46, 125, 50, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(46, 125, 50, 0);
+    }
+}
+</style>

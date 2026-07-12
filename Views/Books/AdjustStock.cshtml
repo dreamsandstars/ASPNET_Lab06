@@ -1,0 +1,47 @@
+@model SecureBookstore.Mvc.ViewModels.BookAdjustStockViewModel
+@{
+    ViewData["Title"] = $"Adjust Stock: {Model.Title}";
+}
+
+<div class="section-spacer" style="margin-bottom: 24px;">
+    <a asp-action="Index" style="text-decoration: none; color: var(--color-primary); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;">
+        <i class="ph ph-arrow-left"></i> Back to Catalog
+    </a>
+</div>
+
+<div class="auth-wrapper" style="min-height: auto; align-items: flex-start; padding-top: 2rem;">
+    <div class="auth-card" style="max-width: 500px;">
+        <span class="eyebrow">Inventory Control</span>
+        <h2 style="font-size: 2.25rem; margin-bottom: 1rem; line-height: 1.1;">Adjust Stock</h2>
+        <h4 style="font-size: 1.15rem; font-style: italic; color: var(--color-muted); margin-bottom: 1.5rem;">@Model.Title</h4>
+
+        <form asp-action="AdjustStock" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="RowVersion" />
+
+            <div asp-validation-summary="ModelOnly" style="color: var(--color-primary); font-size: 13px; margin-bottom: 1rem;"></div>
+
+            <div class="form-group" style="background-color: var(--color-canvas); padding: 12px; border-radius: var(--rounded-md); border: 1px solid var(--color-hairline); margin-bottom: 1.5rem;">
+                <div style="font-size: 12px; color: var(--color-muted); font-weight: 500; text-transform: uppercase;">Current Stock Level</div>
+                <div style="font-size: 1.5rem; font-weight: 600; color: var(--color-ink);">@Model.CurrentStock units</div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label asp-for="Adjustment" class="form-label">Adjustment Amount</label>
+                <input asp-for="Adjustment" class="form-control" type="number" placeholder="e.g. +5 or -3" required />
+                <span asp-validation-for="Adjustment" style="color: var(--color-primary); font-size: 12px;"></span>
+                <p style="font-size: 11px; color: var(--color-muted); margin-top: 4px;">
+                    Use positive numbers to add stock, and negative numbers to deduct stock.
+                </p>
+            </div>
+
+            <div style="display: flex; gap: var(--spacing-sm); justify-content: flex-end;">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary" style="height: 40px; font-weight: 600; background-color: var(--color-accent-amber); border-color: transparent;">
+                    Apply Adjustment
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
